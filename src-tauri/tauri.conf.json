@@ -73,7 +73,7 @@
 				"minHeight": 640,
 				"resizable": true,
 				"fullscreen": false,
-				"transparent": true,
+				"transparent": false,
 				"useHttpsScheme": true,
 				"decorations": false
 			}

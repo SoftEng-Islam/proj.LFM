@@ -28,8 +28,8 @@ let
     # Networking modules for WebKitGTK (TLS/HTTPS in the webview)
     glib-networking
 
-    # FFmpeg for video/audio codec support (dynamic linking)
-    ffmpeg-full
+    # FFmpeg 8 for ffmpeg-next v8 and video/audio codec support
+    ffmpeg_8-full
 
     # Tool to get/set ATA/SATA drive parameters under Linux
     hdparm
@@ -45,19 +45,19 @@ in
   # Node + pnpm (replaces nodejs_20 / nodePackages.pnpm)
   languages.javascript = {
     enable = true;
-    package = pkgs.nodejs_20;
+    package = pkgs.nodejs_latest;
     pnpm.enable = true;
   };
-
+  dotenv.enable = true;
   # Build tools and utilities
   packages =
     with pkgs;
     [
       # Metadata and thumbnailing tools
-      ffmpeg # Kept for ffprobe metadata extraction
       ffmpegthumbnailer
 
       # Native compiler utilities
+      stdenv.cc
       pkg-config
       gnumake
       cmake
@@ -83,6 +83,20 @@ in
 
   # Dynamic linker path so the compiled binary finds GTK, WebKit, OpenSSL, FFmpeg
   enterShell = ''
+    export CC="clang"
+    export CXX="clang++"
+    export CPATH="${pkgs.stdenv.cc.libc_dev}/include''${CPATH:+:$CPATH}"
+    export C_INCLUDE_PATH="${pkgs.stdenv.cc.libc_dev}/include''${C_INCLUDE_PATH:+:$C_INCLUDE_PATH}"
+    export CPLUS_INCLUDE_PATH="${pkgs.stdenv.cc.libc_dev}/include''${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
+
+    glibc_dir=$(dirname "$(cc -print-file-name=Scrt1.o)")
+    gcc_dir=$(dirname "$(cc -print-file-name=crtbeginS.o)")
+    gcc_lib_dir=$(dirname "$(cc -print-file-name=libgcc_s.so)")
+    export CFLAGS="-B$glibc_dir -B$gcc_dir -L$glibc_dir -L$gcc_dir -L$gcc_lib_dir''${CFLAGS:+ $CFLAGS}"
+    export CXXFLAGS="$CFLAGS"
+    export LDFLAGS="-L$glibc_dir -L$gcc_dir -L$gcc_lib_dir''${LDFLAGS:+ $LDFLAGS}"
+    export LIBRARY_PATH="$glibc_dir:$gcc_dir:$gcc_lib_dir''${LIBRARY_PATH:+:$LIBRARY_PATH}"
+
     export LD_LIBRARY_PATH="${lib.makeLibraryPath libraries}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
     echo "========================================================"

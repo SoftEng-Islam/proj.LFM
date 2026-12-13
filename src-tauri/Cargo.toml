@@ -43,7 +43,6 @@ hex = "0.4.3"
 image = "0.25"
 axum = "0.7"
 tower-http = { version = "0.5", features = ["fs", "cors"] }
-nom-exif = "1.3"
 tauri-plugin-libmpv = { version = "0.3.2" }
 ffmpeg-next = { version = "8.1.0" }
 tauri-plugin-shell = "2.3.5"
