@@ -3,7 +3,7 @@
 }:
 
 let
-    # Dynamic libraries required by Tauri, its webview, FFmpeg, and MPV at run-time / link-time
+  # Dynamic libraries required by Tauri, its webview, FFmpeg, and MPV at run-time / link-time
   libraries = with pkgs; [
     at-spi2-atk
     atkmm
